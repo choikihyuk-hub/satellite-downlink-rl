@@ -27,7 +27,8 @@ from policies import BASELINE_POLICIES
 from run_model import find_config, make_policy
 from sat_env import ACTION_NAMES, make_env
 
-RESULTS = "../results_v2"
+# 어느 폴더에서 실행해도 찾을 수 있도록 이 파일 위치 기준의 절대 경로를 쓴다
+RESULTS = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results_v2"))
 PLAY_FIGURE_DIRECTORY = os.path.join(FIGURE_DIRECTORY, "play")
 # 이름 → 저장된 모델 (보고서 표의 정책들. seed 0 실행, 최종 모델은 seed 1)
 POLICY_CHOICES = {
@@ -183,6 +184,30 @@ def save_comparison_figure(records: list[dict], environment_seed: int) -> str:
     return output_path
 
 
+def compare_all_policies(environment_seed: int) -> None:
+    """모든 정책을 같은 궤도에서 실행해 요약 표를 출력하고 비교 그래프를 저장한다."""
+    os.makedirs(PLAY_FIGURE_DIRECTORY, exist_ok=True)
+    records = []
+    for policy_name in POLICY_CHOICES:
+        print(f"실행 중: {DISPLAY_NAMES[policy_name]}", flush=True)
+        records.append(play(policy_name, environment_seed))
+    print_summary_table(records, environment_seed)
+    figure_path = save_comparison_figure(records, environment_seed)
+    print(f"\n그래프: {os.path.abspath(figure_path)}")
+
+
+def run_single_policy(policy_name_or_path: str, environment_seed: int, every_minute: bool = True) -> None:
+    """정책 하나를 실행해 표를 출력하고 그래프를 저장한다."""
+    os.makedirs(PLAY_FIGURE_DIRECTORY, exist_ok=True)
+    record = play(policy_name_or_path, environment_seed)
+    if every_minute:
+        print_every_minute_table(record)
+    print_summary_table([record], environment_seed)
+    file_stem = policy_name_or_path if policy_name_or_path in POLICY_CHOICES else "model"
+    figure_path = save_single_policy_figure(record, environment_seed, file_stem)
+    print(f"\n그래프: {os.path.abspath(figure_path)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--policy", default="final", help=f"{', '.join(POLICY_CHOICES)}, all, 또는 model.zip / q_table.npy 경로")
@@ -190,23 +215,10 @@ def main() -> None:
                         help="궤도·날짜·초기 상태를 정하는 seed. 10000~10019 = 평가 조건 0~19번 (기본: 2번)")
     parser.add_argument("--every-minute", action="store_true", help="1분마다 상태 표도 출력")
     arguments = parser.parse_args()
-    os.makedirs(PLAY_FIGURE_DIRECTORY, exist_ok=True)
-
     if arguments.policy == "all":
-        records = []
-        for policy_name in POLICY_CHOICES:
-            print(f"실행 중: {DISPLAY_NAMES[policy_name]}", flush=True)
-            records.append(play(policy_name, arguments.seed))
-        print_summary_table(records, arguments.seed)
-        figure_path = save_comparison_figure(records, arguments.seed)
+        compare_all_policies(arguments.seed)
     else:
-        record = play(arguments.policy, arguments.seed)
-        if arguments.every_minute:
-            print_every_minute_table(record)
-        print_summary_table([record], arguments.seed)
-        file_stem = arguments.policy if arguments.policy in POLICY_CHOICES else "model"
-        figure_path = save_single_policy_figure(record, arguments.seed, file_stem)
-    print(f"\n그래프: {os.path.abspath(figure_path)}")
+        run_single_policy(arguments.policy, arguments.seed, arguments.every_minute)
 
 
 if __name__ == "__main__":
