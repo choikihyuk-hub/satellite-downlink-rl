@@ -1,0 +1,11 @@
+{
+  "algo": "maskable_ppo",
+  "seed": 1,
+  "timesteps": 100000,
+  "baud_rate": 2000000.0,
+  "learning_rate": null,
+  "gamma": 0.99,
+  "eval_episodes": 20,
+  "checkpoint_every": 20000,
+  "tag": ""
+}

@@ -1,0 +1,2 @@
+[q_learning_baud4e6_seed1_epsdecay0.8] training done in 63.4 min (visited 42% of 864 states)
+[q_learning_baud4e6_seed1_epsdecay0.8] evaluation done (20 episodes)

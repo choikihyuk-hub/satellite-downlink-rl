@@ -1,0 +1,18 @@
+{
+  "algo": "dqn",
+  "seed": 1,
+  "timesteps": 100000,
+  "baud_rate": 4000000.0,
+  "learning_rate": null,
+  "gamma": 0.99,
+  "eval_episodes": 20,
+  "checkpoint_every": 20000,
+  "target_update_interval": 2500,
+  "n_steps": null,
+  "ent_coef": null,
+  "clip_range": null,
+  "failure_penalty": -10.0,
+  "shield": false,
+  "shield_wheel_threshold": 0.8,
+  "tag": ""
+}

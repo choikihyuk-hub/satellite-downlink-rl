@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학습 모니터</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e4e4e0;
+    --grid: #ececea;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --series-5: #ee7fac;
+    --baseline-strong: #191919;
+    --baseline-weak: #9c9c9c;
+    --good: #008a17;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #2c2c2c;
+      --grid: #262626;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --series-4: #d28e05;
+      --series-5: #e24d8b;
+      --baseline-strong: #efefef;
+      --baseline-weak: #7a7a7a;
+      --good: #0aac23;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --border: #2c2c2c;
+    --grid: #262626;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --baseline-strong: #efefef;
+    --baseline-weak: #7a7a7a;
+    --good: #0aac23;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 20px; margin: 0; }
+  .meta { color: var(--text-secondary); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 0; font-size: 13px; color: var(--text-secondary); }
+  .controls button {
+    font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px; cursor: pointer;
+  }
+  .controls button[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tile .label { color: var(--text-secondary); font-size: 12px; }
+  .tile .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .sub { color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card p { margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
+  .chart-box { position: relative; height: 320px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 10px; font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+  .swatch.dashed { border-top-style: dashed; }
+  .swatch.dotted { border-top-style: dotted; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 500; font-size: 12px; }
+  .table-wrap { overflow-x: auto; }
+  .bar { height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; min-width: 80px; }
+  .bar > div { height: 100%; background: var(--text-secondary); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .status-done { color: var(--good); font-weight: 600; }
+  .error { color: #ec4647; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>위성 다운링크 스케줄링 · 학습 모니터 (v2)</h1>
+    <div class="meta" id="updated">불러오는 중…</div>
+  </header>
+  <div class="controls" id="baud-controls" role="group" aria-label="대역폭 선택">대역폭</div>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2>평가 결과 (학습 완료 모델, 같은 20 에피소드)</h2>
+    <p>평균 보상 ± seed 간 표준편차. 보상 1 = 육지 데이터 10 Mbit 다운링크.</p>
+    <div class="table-wrap"><table id="summary-table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>에피소드 보상 (학습 곡선, seed 평균)</h2>
+    <p>2,000 스텝 구간 평균을 seed끼리 평균한 뒤 5구간 이동평균. 가로선은 같은 대역폭의 비교 기준 평가값.</p>
+    <div class="legend" id="reward-legend"></div>
+    <div class="chart-box"><canvas id="reward-chart" aria-label="학습 스텝에 따른 에피소드 보상"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>성공률 (학습 중, seed 평균)</h2>
+    <p>배터리 방전·반작용휠 포화 없이 1궤도를 마친 에피소드 비율.</p>
+    <div class="legend" id="success-legend"></div>
+    <div class="chart-box"><canvas id="success-chart" aria-label="학습 스텝에 따른 성공률"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>성공률 개선 실험 (4 Mbit/s)</h2>
+    <p>학습 중 실패 벌점을 −10 → −100으로 키우거나, 안전 실드(휠 &gt; 80% 또는 70%면 Desat만, 배터리 &lt; 15%면 Charge만)를 더한 변형. 평가는 모두 벌점 −10, 같은 20 에피소드. 실패 칸은 (실패 수 / 평가 에피소드 수).</p>
+    <div class="table-wrap"><table id="safety-table"></table></div>
+    <h2 style="margin-top:16px">학습 중 성공률</h2>
+    <p>실선 = 기본, 긴 점선 = 벌점 −100, 짧은 점선 = 안전 실드 (노랑 80%, 분홍 70%).</p>
+    <div class="legend" id="safety-legend"></div>
+    <div class="chart-box"><canvas id="safety-chart" aria-label="성공률 개선 실험의 학습 중 성공률"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>Hyperparameter 실험 (MaskablePPO + 실드 70%, 4 Mbit/s)</h2>
+    <p>learning rate(기본 3e-4)와 할인율 γ(기본 0.99)를 하나씩 바꿈. 평가는 같은 20 에피소드, seed 3개. 실패 칸은 (실패 수 / 평가 에피소드 수).</p>
+    <div class="table-wrap"><table id="hyperparameter-table"></table></div>
+    <h2 style="margin-top:16px">학습 곡선 (에피소드 보상, seed 평균)</h2>
+    <p>파랑 = learning rate, 초록 = γ. 긴 점선 = 작은 값, 짧은 점선 = 큰 값.</p>
+    <div class="legend" id="hyperparameter-legend"></div>
+    <div class="chart-box"><canvas id="hyperparameter-chart" aria-label="hyperparameter별 학습 곡선"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>알고리즘별 핵심 hyperparameter (4 Mbit/s)</h2>
+    <p>각 알고리즘에서 성능에 가장 큰 영향을 줄 hyperparameter 하나를 골라 2개 값으로 바꿈 (seed 3개). 실선 = 기본값, 긴 점선·짧은 점선 = 바꾼 두 값. 평가는 같은 20 에피소드. 기본값 결과는 앞의 알고리즘 비교 실험과 같음.</p>
+    <div class="table-wrap"><table id="algorithm-hyperparameter-table"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>실행별 상태</h2>
+    <div class="table-wrap"><table id="run-table"></table></div>
+  </section>
+</main>
+
+<script>
+const RESULTS_PATH = "results_v2/";
+const TOTAL_TIMESTEPS = 100000;
+const BIN_STEPS = 2000;
+const SMOOTH_BINS = 5;
+const REFRESH_SECONDS = 30;
+const ALGORITHMS = [
+  { key: "q_learning", label: "Q-learning", color: "--series-5" },
+  { key: "dqn", label: "DQN", color: "--series-2" },
+  { key: "a2c", label: "A2C", color: "--series-3" },
+  { key: "ppo", label: "PPO", color: "--series-1" },
+  { key: "maskable_ppo", label: "MaskablePPO", color: "--series-4" },
+];
+const BASELINES = [
+  { key: "improved_rule", label: "개선 규칙", color: "--baseline-strong", dash: [6, 4] },
+  { key: "simple_rule", label: "단순 규칙", color: "--baseline-weak", dash: [6, 4] },
+  { key: "random", label: "Random", color: "--baseline-weak", dash: [2, 3] },
+];
+let selectedBaud = "4e6";
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function parseCsv(text) {
+  const lines = text.trim().split("\n");
+  if (lines.length < 2) return [];
+  const header = lines[0].split(",");
+  return lines.slice(1).map(line => {
+    const cells = line.split(",");
+    const row = {};
+    header.forEach((column, index) => { row[column] = Number(cells[index]); });
+    return row;
+  });
+}
+
+const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : NaN;
+const std = values => {
+  if (values.length < 2) return NaN;
+  const average = mean(values);
+  return Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1));
+};
+
+async function fetchText(url) {
+  const response = await fetch(url + "?t=" + Date.now());
+  if (!response.ok) throw new Error(url + " " + response.status);
+  return response.text();
+}
+
+async function listRuns() {
+  const listing = await fetchText(RESULTS_PATH);
+  return [...listing.matchAll(/href="([^"?/]+)\/"/g)].map(match => decodeURIComponent(match[1])).filter(name => name !== "logs");
+}
+
+function parseRunName(name) {
+  const match = name.match(/^(.*)_baud([0-9.e]+?)(?:_seed(\d+))?(?:_(.*))?$/);
+  if (!match) return { kind: null };
+  const [, key, baud, seed, variant] = match;
+  const isAlgorithm = ALGORITHMS.some(algorithm => algorithm.key === key);
+  // _fp100, _shield 같은 변형 실험은 kind "variant"로 따로 모아 "성공률 개선 실험" 섹션에서만 쓴다
+  const kind = variant ? (isAlgorithm ? "variant" : null) : (isAlgorithm ? "algorithm" : "baseline");
+  return { key, baud, seed: seed === undefined ? null : Number(seed), variant: variant || "", kind };
+}
+
+// 성공률 개선 실험 (4 Mbit/s): 기본 → 벌점 강화 → 안전 실드
+const SAFETY_BAUD = "4e6";
+const SAFETY_GROUPS = [
+  { key: "maskable_ppo", variant: "", label: "MaskablePPO (기본)", color: "--series-4", dash: [] },
+  { key: "maskable_ppo", variant: "fp100", label: "MaskablePPO + 벌점 −100", color: "--series-4", dash: [6, 4] },
+  { key: "maskable_ppo", variant: "shield", label: "MaskablePPO + 안전 실드 (휠 80%)", color: "--series-4", dash: [2, 3] },
+  { key: "maskable_ppo", variant: "shield70", label: "MaskablePPO + 안전 실드 (휠 70%)", color: "--series-5", dash: [2, 3] },
+  { key: "maskable_ppo", variant: "shield70dc", label: "MaskablePPO + 개선 실드 (휠 70%, Desat·Charge)", color: "--series-3", dash: [] },
+  { key: "maskable_ppo", variant: "lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc", label: "개선 실드 + 최적 조합 (10만)", color: "--series-3", dash: [6, 4] },
+  { key: "maskable_ppo", variant: "lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k", label: "개선 실드 + 최적 조합 (30만)", color: "--series-3", dash: [2, 3] },
+  { key: "ppo", variant: "", label: "PPO (기본)", color: "--series-1", dash: [] },
+  { key: "ppo", variant: "fp100", label: "PPO + 벌점 −100", color: "--series-1", dash: [6, 4] },
+];
+
+// Hyperparameter 실험: MaskablePPO + 실드 70% 기준으로 learning rate, gamma를 하나씩 바꿈
+const HYPERPARAMETER_GROUPS = [
+  { key: "maskable_ppo", variant: "shield70", label: "기본 (lr 3e-4, γ 0.99)", color: "--series-5", dash: [] },
+  { key: "maskable_ppo", variant: "lr1e-04_shield70", label: "lr 1e-4", color: "--series-1", dash: [6, 4] },
+  { key: "maskable_ppo", variant: "lr1e-03_shield70", label: "lr 1e-3", color: "--series-1", dash: [2, 3] },
+  { key: "maskable_ppo", variant: "gamma0.95_shield70", label: "γ 0.95", color: "--series-3", dash: [6, 4] },
+  { key: "maskable_ppo", variant: "gamma0.999_shield70", label: "γ 0.999", color: "--series-3", dash: [2, 3] },
+];
+
+// 알고리즘별 핵심 hyperparameter: 기본값 1줄 + 바꾼 값 2줄씩
+const ALGORITHM_HYPERPARAMETER_GROUPS = [
+  { key: "q_learning", variant: "", label: "Q-learning · 탐험 기간 50% (기본)", color: "--series-5", dash: [] },
+  { key: "q_learning", variant: "epsdecay0.2", label: "Q-learning · 탐험 기간 20%", color: "--series-5", dash: [6, 4] },
+  { key: "q_learning", variant: "epsdecay0.8", label: "Q-learning · 탐험 기간 80%", color: "--series-5", dash: [2, 3] },
+  { key: "dqn", variant: "", label: "DQN · target 갱신 10000 (기본)", color: "--series-2", dash: [] },
+  { key: "dqn", variant: "tui1000", label: "DQN · target 갱신 1000", color: "--series-2", dash: [6, 4] },
+  { key: "dqn", variant: "tui2500", label: "DQN · target 갱신 2500", color: "--series-2", dash: [2, 3] },
+  { key: "a2c", variant: "", label: "A2C · n_steps 5 (기본)", color: "--series-3", dash: [] },
+  { key: "a2c", variant: "nsteps20", label: "A2C · n_steps 20", color: "--series-3", dash: [6, 4] },
+  { key: "a2c", variant: "nsteps100", label: "A2C · n_steps 100", color: "--series-3", dash: [2, 3] },
+  { key: "ppo", variant: "", label: "PPO · entropy 0 (기본)", color: "--series-1", dash: [] },
+  { key: "ppo", variant: "ent0.01", label: "PPO · entropy 0.01", color: "--series-1", dash: [6, 4] },
+  { key: "ppo", variant: "ent0.05", label: "PPO · entropy 0.05", color: "--series-1", dash: [2, 3] },
+  { key: "maskable_ppo", variant: "shield70", label: "MaskablePPO+실드70 · clip 0.2 (기본)", color: "--series-4", dash: [] },
+  { key: "maskable_ppo", variant: "clip0.1_shield70", label: "MaskablePPO+실드70 · clip 0.1", color: "--series-4", dash: [6, 4] },
+  { key: "maskable_ppo", variant: "clip0.3_shield70", label: "MaskablePPO+실드70 · clip 0.3", color: "--series-4", dash: [2, 3] },
+];
+
+function renderSafetySection(allRuns) {
+  renderVariantSection(allRuns, SAFETY_GROUPS, "safety", true, row => row.success, "성공률", 1, true);
+  renderVariantSection(allRuns, HYPERPARAMETER_GROUPS, "hyperparameter", false, row => row.reward, "에피소드 보상", null, false);
+  renderVariantSection(allRuns, ALGORITHM_HYPERPARAMETER_GROUPS, "algorithm-hyperparameter", false, row => row.reward, "에피소드 보상", null, false);
+}
+
+function renderVariantSection(allRuns, groups, prefix, includeRule, curveValue, yTitle, yMax, percent) {
+  const rows = [];
+  const successDatasets = [];
+  groups.forEach(group => {
+    const groupRuns = allRuns.filter(run => run.baud === SAFETY_BAUD && run.key === group.key && run.variant === group.variant);
+    if (!groupRuns.length) return;
+    const finished = groupRuns.filter(run => run.eval.length);
+    const seedRewards = finished.map(run => mean(run.eval.map(row => row.reward)));
+    const evalRows = finished.flatMap(run => run.eval);
+    const batteryFailures = evalRows.filter(row => row.failure_cause === 1).length;
+    const wheelFailures = evalRows.filter(row => row.failure_cause === 2).length;
+    const progress = mean(groupRuns.map(run => run.eval.length ? 1 : Math.min(0.99, (run.train.at(-1)?.total_steps || 0) / TOTAL_TIMESTEPS)));
+    rows.push({ ...group, reward: mean(seedRewards), spread: std(seedRewards), success: mean(evalRows.map(row => row.success)),
+      batteryFailures, wheelFailures, evaluated: evalRows.length, progress, seeds: `${finished.length}/${groupRuns.length}` });
+    const color = cssVar(group.color);
+    successDatasets.push({ label: group.label, data: seedAveragedCurve(groupRuns.filter(run => run.train.length), curveValue),
+      borderColor: color, backgroundColor: color, borderWidth: 2, borderDash: group.dash, tension: 0.2 });
+  });
+  const ruleRun = allRuns.find(run => run.baud === SAFETY_BAUD && run.key === "improved_rule" && !run.variant);
+  if (includeRule && ruleRun && ruleRun.eval.length) {
+    rows.push({ label: "개선 규칙", color: null, reward: mean(ruleRun.eval.map(row => row.reward)), spread: NaN,
+      success: mean(ruleRun.eval.map(row => row.success)), batteryFailures: ruleRun.eval.filter(row => row.failure_cause === 1).length,
+      wheelFailures: ruleRun.eval.filter(row => row.failure_cause === 2).length, evaluated: ruleRun.eval.length, progress: 1, seeds: "—" });
+  }
+  document.getElementById(prefix + "-table").innerHTML =
+    `<tr><th>정책</th><th>진행</th><th>평균 보상</th><th>± seed 표준편차</th><th>성공률</th><th>배터리 방전</th><th>휠 포화</th><th>완료 seed</th></tr>` +
+    rows.map(row => `<tr>
+      <td>${row.color ? `<i class="swatch ${row.dash.length ? (row.dash[0] > 3 ? "dashed" : "dotted") : ""}" style="border-color:var(${row.color});margin-right:6px"></i>` : ""}${row.label}</td>
+      <td>${row.progress < 1 ? `<div class="bar"><div style="width:${(row.progress * 100).toFixed(1)}%"></div></div>` : '<span class="status-done">완료</span>'}</td>
+      <td>${Number.isFinite(row.reward) ? row.reward.toFixed(1) : "—"}</td>
+      <td>${Number.isFinite(row.spread) ? "± " + row.spread.toFixed(1) : "—"}</td>
+      <td>${Number.isFinite(row.success) ? Math.round(row.success * 100) + "%" : "—"}</td>
+      <td>${row.evaluated ? row.batteryFailures + " / " + row.evaluated : "—"}</td>
+      <td>${row.evaluated ? row.wheelFailures + " / " + row.evaluated : "—"}</td>
+      <td>${row.seeds}</td></tr>`).join("");
+  if (!document.getElementById(prefix + "-chart")) return;  // 표만 있는 섹션
+  document.getElementById(prefix + "-legend").innerHTML = groups
+    .filter(group => successDatasets.some(dataset => dataset.label === group.label))
+    .map(group => `<span><i class="swatch ${group.dash.length ? (group.dash[0] > 3 ? "dashed" : "dotted") : ""}" style="border-color:var(${group.color})"></i>${group.label}</span>`)
+    .join("");
+  const chartMax = yMax ?? Math.ceil(Math.max(100, ...successDatasets.flatMap(dataset => dataset.data.map(point => point.y))) / 50) * 50;
+  drawChart(prefix + "-chart", successDatasets, yTitle, chartMax, percent);
+}
+
+async function loadRun(name) {
+  const run = { name, ...parseRunName(name), train: [], eval: [] };
+  try { run.train = parseCsv(await fetchText(RESULTS_PATH + name + "/train_episodes.csv")); } catch (error) {}
+  try { run.eval = parseCsv(await fetchText(RESULTS_PATH + name + "/eval_episodes.csv")); } catch (error) {}
+  return run;
+}
+
+function seedAveragedCurve(runs, valueOf) {
+  const binCount = Math.ceil(TOTAL_TIMESTEPS / BIN_STEPS);
+  const perSeed = runs.map(run => {
+    const sums = new Array(binCount).fill(0), counts = new Array(binCount).fill(0);
+    run.train.forEach(row => {
+      const bin = Math.min(binCount - 1, Math.floor(row.total_steps / BIN_STEPS));
+      sums[bin] += valueOf(row); counts[bin] += 1;
+    });
+    return sums.map((sum, bin) => counts[bin] ? sum / counts[bin] : null);
+  });
+  const averaged = [];
+  for (let bin = 0; bin < binCount; bin++) {
+    const values = perSeed.map(series => series[bin]).filter(value => value !== null);
+    averaged.push(values.length ? mean(values) : null);
+  }
+  const points = [];
+  for (let bin = 0; bin < binCount; bin++) {
+    if (averaged[bin] === null) continue;
+    const window = averaged.slice(Math.max(0, bin - SMOOTH_BINS + 1), bin + 1).filter(value => value !== null);
+    points.push({ x: (bin + 0.5) * BIN_STEPS, y: mean(window) });
+  }
+  return points;
+}
+
+const charts = {};
+
+function chartOptions(yTitle, yMax, percent) {
+  const textSecondary = cssVar("--text-secondary"), grid = cssVar("--grid");
+  return {
+    animation: false, responsive: true, maintainAspectRatio: false, parsing: false,
+    interaction: { mode: "nearest", axis: "x", intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: {
+        title: items => items.length ? `${Math.round(items[0].parsed.x).toLocaleString()} 스텝` : "",
+        label: item => `${item.dataset.label}: ${percent ? Math.round(item.parsed.y * 100) + "%" : item.parsed.y.toFixed(1)}`,
+      } },
+    },
+    scales: {
+      x: { type: "linear", min: 0, max: TOTAL_TIMESTEPS,
+           title: { display: true, text: "학습 스텝", color: textSecondary },
+           ticks: { color: textSecondary, callback: value => (value / 1000) + "k" }, grid: { color: grid } },
+      y: { min: 0, max: yMax, title: { display: true, text: yTitle, color: textSecondary },
+           ticks: { color: textSecondary, callback: value => percent ? Math.round(value * 100) + "%" : value }, grid: { color: grid } },
+    },
+    elements: { point: { radius: 0, hoverRadius: 4 } },
+  };
+}
+
+function drawChart(id, datasets, yTitle, yMax, percent) {
+  if (charts[id]) {
+    charts[id].data.datasets = datasets;
+    charts[id].options = chartOptions(yTitle, yMax, percent);
+    charts[id].update("none");
+  } else {
+    charts[id] = new Chart(document.getElementById(id), { type: "line", data: { datasets }, options: chartOptions(yTitle, yMax, percent) });
+  }
+}
+
+function legendHtml(algorithms, baselines) {
+  return algorithms.map(a => `<span><i class="swatch" style="border-color:var(${a.color})"></i>${a.label}</span>`)
+    .concat(baselines.map(b => `<span><i class="swatch ${b.dash[0] > 3 ? "dashed" : "dotted"}" style="border-color:var(${b.color})"></i>${b.label}</span>`))
+    .join("");
+}
+
+function renderControls(bauds) {
+  const container = document.getElementById("baud-controls");
+  container.innerHTML = "대역폭 " + bauds.map(baud =>
+    `<button type="button" data-baud="${baud}" aria-pressed="${baud === selectedBaud}">${Number(baud) / 1e6} Mbit/s</button>`
+  ).join("");
+  container.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    selectedBaud = button.dataset.baud;
+    refresh();
+  }));
+}
+
+async function refresh() {
+  try {
+    const allRuns = (await Promise.all((await listRuns()).map(loadRun))).filter(run => run.kind);
+    renderSafetySection(allRuns);
+    const runs = allRuns.filter(run => run.kind !== "variant");
+    const bauds = [...new Set(runs.map(run => run.baud).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
+    if (!bauds.includes(selectedBaud) && bauds.length) selectedBaud = bauds[0];
+    renderControls(bauds);
+    const selectedRuns = runs.filter(run => run.baud === selectedBaud);
+
+    const baselineValues = {};
+    BASELINES.forEach(baseline => {
+      const run = selectedRuns.find(candidate => candidate.key === baseline.key);
+      baselineValues[baseline.key] = run ? mean(run.eval.map(row => row.reward)) : NaN;
+    });
+
+    const presentAlgorithms = ALGORITHMS.filter(algorithm => selectedRuns.some(run => run.key === algorithm.key && run.train.length));
+    const presentBaselines = BASELINES.filter(baseline => Number.isFinite(baselineValues[baseline.key]));
+    const rewardDatasets = [], successDatasets = [];
+    presentAlgorithms.forEach(algorithm => {
+      const algorithmRuns = selectedRuns.filter(run => run.key === algorithm.key && run.train.length);
+      const color = cssVar(algorithm.color);
+      rewardDatasets.push({ label: algorithm.label, data: seedAveragedCurve(algorithmRuns, row => row.reward), borderColor: color, backgroundColor: color, borderWidth: 2, tension: 0.2 });
+      successDatasets.push({ label: algorithm.label, data: seedAveragedCurve(algorithmRuns, row => row.success), borderColor: color, backgroundColor: color, borderWidth: 2, tension: 0.2 });
+    });
+    presentBaselines.forEach(baseline => {
+      rewardDatasets.push({ label: baseline.label, data: [{ x: 0, y: baselineValues[baseline.key] }, { x: TOTAL_TIMESTEPS, y: baselineValues[baseline.key] }],
+        borderColor: cssVar(baseline.color), borderWidth: 1.5, borderDash: baseline.dash, pointRadius: 0, pointHoverRadius: 0 });
+    });
+    const rewardMax = Math.ceil(Math.max(100, ...rewardDatasets.flatMap(dataset => dataset.data.map(point => point.y))) / 50) * 50;
+    drawChart("reward-chart", rewardDatasets, "에피소드 보상", rewardMax, false);
+    drawChart("success-chart", successDatasets, "성공률", 1, true);
+    document.getElementById("reward-legend").innerHTML = legendHtml(presentAlgorithms, presentBaselines);
+    document.getElementById("success-legend").innerHTML = legendHtml(presentAlgorithms, []);
+
+    // 평가 요약표
+    const summaryRows = [];
+    ALGORITHMS.forEach(algorithm => {
+      const finished = selectedRuns.filter(run => run.key === algorithm.key && run.eval.length);
+      const total = selectedRuns.filter(run => run.key === algorithm.key).length;
+      if (!total) return;
+      const seedMeans = finished.map(run => mean(run.eval.map(row => row.reward)));
+      const seedSuccess = finished.map(run => mean(run.eval.map(row => row.success)));
+      const seedDownlink = finished.map(run => mean(run.eval.map(row => row.downlinked_gbit)));
+      summaryRows.push({ label: algorithm.label, color: algorithm.color, reward: mean(seedMeans), spread: std(seedMeans),
+        success: mean(seedSuccess), downlink: mean(seedDownlink), seeds: `${finished.length}/${total}` });
+    });
+    BASELINES.forEach(baseline => {
+      const run = selectedRuns.find(candidate => candidate.key === baseline.key);
+      if (!run || !run.eval.length) return;
+      summaryRows.push({ label: baseline.label, color: null, reward: mean(run.eval.map(row => row.reward)), spread: NaN,
+        success: mean(run.eval.map(row => row.success)), downlink: mean(run.eval.map(row => row.downlinked_gbit)), seeds: "—" });
+    });
+    document.getElementById("summary-table").innerHTML =
+      `<tr><th>정책</th><th>평균 보상</th><th>± seed 표준편차</th><th>성공률</th><th>육지 데이터 (Gbit/궤도)</th><th>완료 seed</th></tr>` +
+      summaryRows.map(row => `<tr>
+        <td>${row.color ? `<i class="dot" style="background:var(${row.color})"></i>` : ""}${row.label}</td>
+        <td>${Number.isFinite(row.reward) ? row.reward.toFixed(1) : "—"}</td>
+        <td>${Number.isFinite(row.spread) ? "± " + row.spread.toFixed(1) : "—"}</td>
+        <td>${Number.isFinite(row.success) ? Math.round(row.success * 100) + "%" : "—"}</td>
+        <td>${Number.isFinite(row.downlink) ? row.downlink.toFixed(2) : "—"}</td>
+        <td>${row.seeds}</td></tr>`).join("");
+
+    // 타일
+    const algorithmRunsAll = runs.filter(run => run.kind === "algorithm");
+    const plannedRuns = 33;
+    const finishedRuns = algorithmRunsAll.filter(run => run.eval.length).length;
+    const stepsDone = algorithmRunsAll.reduce((sum, run) => sum + (run.train.at(-1)?.total_steps || 0), 0);
+    const bestAlgorithm = summaryRows.filter(row => row.color && Number.isFinite(row.reward)).sort((a, b) => b.reward - a.reward)[0];
+    const tiles = [
+      { label: "전체 진행률", value: Math.round(100 * stepsDone / (plannedRuns * TOTAL_TIMESTEPS)) + "%", sub: `완료 ${finishedRuns} / ${plannedRuns} 실행` },
+      { label: "지금 학습 중", value: algorithmRunsAll.filter(run => run.train.length && !run.eval.length).length + "개", sub: "본 비교 실험 기준 (변형 실험 제외)" },
+      { label: `최고 RL (${Number(selectedBaud) / 1e6} Mbit/s)`, value: bestAlgorithm ? bestAlgorithm.reward.toFixed(1) : "—", sub: bestAlgorithm ? bestAlgorithm.label : "평가 완료된 RL 없음" },
+      { label: `개선 규칙 (${Number(selectedBaud) / 1e6} Mbit/s)`, value: Number.isFinite(baselineValues.improved_rule) ? baselineValues.improved_rule.toFixed(1) : "—", sub: "넘어야 할 기준선" },
+    ];
+    document.getElementById("tiles").innerHTML = tiles.map(tile =>
+      `<div class="tile"><div class="label">${tile.label}</div><div class="value">${tile.value}</div><div class="sub">${tile.sub}</div></div>`).join("");
+
+    // 실행별 상태
+    const activeRuns = algorithmRunsAll.filter(run => run.train.length).sort((a, b) => a.name.localeCompare(b.name));
+    document.getElementById("run-table").innerHTML =
+      `<tr><th>실행</th><th>상태</th><th>진행</th><th>스텝</th><th>최근 20 ep 보상</th><th>평가 보상</th></tr>` +
+      activeRuns.map(run => {
+        const lastStep = run.train.at(-1)?.total_steps || 0;
+        const algorithm = ALGORITHMS.find(candidate => candidate.key === run.key);
+        const recent = mean(run.train.slice(-20).map(row => row.reward));
+        const evalReward = mean(run.eval.map(row => row.reward));
+        return `<tr>
+          <td><i class="dot" style="background:var(${algorithm.color})"></i>${run.name}</td>
+          <td>${run.eval.length ? '<span class="status-done">완료</span>' : "학습 중"}</td>
+          <td><div class="bar"><div style="width:${Math.min(100, 100 * lastStep / TOTAL_TIMESTEPS).toFixed(1)}%"></div></div></td>
+          <td>${lastStep.toLocaleString()}</td>
+          <td>${Number.isFinite(recent) ? recent.toFixed(1) : "—"}</td>
+          <td>${Number.isFinite(evalReward) ? evalReward.toFixed(1) : "—"}</td></tr>`;
+      }).join("");
+
+    document.getElementById("updated").textContent = `마지막 갱신 ${new Date().toLocaleTimeString("ko-KR")} · ${REFRESH_SECONDS}초마다 자동 갱신`;
+  } catch (error) {
+    document.getElementById("updated").innerHTML = `<span class="error">불러오기 실패: ${error.message}</span>`;
+  }
+}
+
+refresh();
+setInterval(refresh, REFRESH_SECONDS * 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+[maskable_ppo_baud4e6_seed0_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] training done in 165.2 min
+[maskable_ppo_baud4e6_seed0_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] evaluation done (20 episodes)

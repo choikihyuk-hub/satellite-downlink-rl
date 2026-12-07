@@ -1,0 +1,43 @@
+Traceback (most recent call last):
+  File "src/evaluate_extended.py", line 66, in <module>
+    main()
+  File "src/evaluate_extended.py", line 51, in main
+    policy = load_policy(arguments.policy)
+  File "src/evaluate_extended.py", line 33, in load_policy
+    config = find_config(model_path)
+  File "src/run_model.py", line 42, in find_config
+    raise FileNotFoundError(f"config.json not found near {model_path}")
+FileNotFoundError: config.json not found near src/../results_v2/random/model.zip
+[a2c_baud4e6_seed0] orbits=1 episodes=100 done -> results_v2/extended_eval/a2c_baud4e6_seed0_orbits1_episodes100.csv
+[dqn_baud4e6_seed0] orbits=1 episodes=100 done -> results_v2/extended_eval/dqn_baud4e6_seed0_orbits1_episodes100.csv
+[ppo_baud4e6_seed0] orbits=1 episodes=100 done -> results_v2/extended_eval/ppo_baud4e6_seed0_orbits1_episodes100.csv
+[q_learning_baud4e6_seed0] orbits=1 episodes=100 done -> results_v2/extended_eval/q_learning_baud4e6_seed0_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed0] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed0_orbits1_episodes100.csv
+[improved_rule] orbits=1 episodes=100 done -> results_v2/extended_eval/improved_rule_orbits1_episodes100.csv
+[simple_rule] orbits=1 episodes=100 done -> results_v2/extended_eval/simple_rule_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed0_shield70] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed0_shield70_orbits1_episodes100.csv
+[dqn_baud4e6_seed1] orbits=1 episodes=100 done -> results_v2/extended_eval/dqn_baud4e6_seed1_orbits1_episodes100.csv
+[q_learning_baud4e6_seed1] orbits=1 episodes=100 done -> results_v2/extended_eval/q_learning_baud4e6_seed1_orbits1_episodes100.csv
+[a2c_baud4e6_seed1] orbits=1 episodes=100 done -> results_v2/extended_eval/a2c_baud4e6_seed1_orbits1_episodes100.csv
+[ppo_baud4e6_seed1] orbits=1 episodes=100 done -> results_v2/extended_eval/ppo_baud4e6_seed1_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed0_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed0_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed1] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed1_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed1_shield70] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed1_shield70_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k_orbits1_episodes100.csv
+[dqn_baud4e6_seed2] orbits=1 episodes=100 done -> results_v2/extended_eval/dqn_baud4e6_seed2_orbits1_episodes100.csv
+[a2c_baud4e6_seed2] orbits=1 episodes=100 done -> results_v2/extended_eval/a2c_baud4e6_seed2_orbits1_episodes100.csv
+[q_learning_baud4e6_seed2] orbits=1 episodes=100 done -> results_v2/extended_eval/q_learning_baud4e6_seed2_orbits1_episodes100.csv
+[ppo_baud4e6_seed2] orbits=1 episodes=100 done -> results_v2/extended_eval/ppo_baud4e6_seed2_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed2] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed2_orbits1_episodes100.csv
+[improved_rule] orbits=3 episodes=20 done -> results_v2/extended_eval/improved_rule_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed0] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed0_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed2_shield70] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed2_shield70_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed1] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed1_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed0_shield70] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed0_shield70_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed2_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] orbits=1 episodes=100 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed2_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k_orbits1_episodes100.csv
+[maskable_ppo_baud4e6_seed0_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed0_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed1_shield70] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed1_shield70_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed2] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed2_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed2_shield70] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed2_shield70_orbits3_episodes20.csv
+[maskable_ppo_baud4e6_seed2_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k] orbits=3 episodes=20 done -> results_v2/extended_eval/maskable_ppo_baud4e6_seed2_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k_orbits3_episodes20.csv
