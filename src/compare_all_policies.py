@@ -5,7 +5,7 @@ VS Code: 이 파일을 열고 오른쪽 위 ▶ 버튼
 
 결과
     아래 터미널: 정책별 보상·성공 여부·행동 횟수 표
-    그래프: figures/play/all_seed<N>.png (마지막 줄의 경로를 Ctrl+클릭하면 열림)
+    그래프: figures/play/all_seed<N>.png (VS Code에서 실행하면 편집기 탭에 자동으로 열림)
 
 다른 궤도에서 비교하려면 아래 ENVIRONMENT_SEED 숫자만 바꿔서 다시 ▶
 """

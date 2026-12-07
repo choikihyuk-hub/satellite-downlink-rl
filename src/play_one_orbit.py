@@ -15,6 +15,8 @@ VS Code: 실행 및 디버그(Ctrl+Shift+D)에서 "1. 한 궤도 실행 (정책 
 
 import argparse
 import os
+import shutil
+import subprocess
 import unicodedata
 
 import matplotlib.pyplot as plt
@@ -184,6 +186,17 @@ def save_comparison_figure(records: list[dict], environment_seed: int) -> str:
     return output_path
 
 
+def show_figure(figure_path: str) -> None:
+    """그래프 경로를 출력하고, VS Code 안에서 실행 중이면 그래프를 편집기 탭으로 바로 연다."""
+    figure_path = os.path.abspath(figure_path)
+    print(f"\n그래프: {figure_path}", flush=True)
+    running_inside_vscode = os.environ.get("TERM_PROGRAM") == "vscode" and "VSCODE_IPC_HOOK_CLI" in os.environ
+    vscode_command = shutil.which("code")
+    if running_inside_vscode and vscode_command:
+        subprocess.run([vscode_command, "--reuse-window", figure_path], check=False)
+        print("(VS Code 편집기 탭에 그래프를 열었습니다)")
+
+
 def compare_all_policies(environment_seed: int) -> None:
     """모든 정책을 같은 궤도에서 실행해 요약 표를 출력하고 비교 그래프를 저장한다."""
     os.makedirs(PLAY_FIGURE_DIRECTORY, exist_ok=True)
@@ -193,7 +206,7 @@ def compare_all_policies(environment_seed: int) -> None:
         records.append(play(policy_name, environment_seed))
     print_summary_table(records, environment_seed)
     figure_path = save_comparison_figure(records, environment_seed)
-    print(f"\n그래프: {os.path.abspath(figure_path)}")
+    show_figure(figure_path)
 
 
 def run_single_policy(policy_name_or_path: str, environment_seed: int, every_minute: bool = True) -> None:
@@ -205,7 +218,7 @@ def run_single_policy(policy_name_or_path: str, environment_seed: int, every_min
     print_summary_table([record], environment_seed)
     file_stem = policy_name_or_path if policy_name_or_path in POLICY_CHOICES else "model"
     figure_path = save_single_policy_figure(record, environment_seed, file_stem)
-    print(f"\n그래프: {os.path.abspath(figure_path)}")
+    show_figure(figure_path)
 
 
 def main() -> None:
