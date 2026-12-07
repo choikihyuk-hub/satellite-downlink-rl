@@ -1,0 +1,7 @@
+{
+    // WSL 안의 가상환경 Python (Basilisk·BSK-RL이 설치된 곳)
+    // 사용설명서대로 ~/venvs/bsk 에 만들었으면 그대로 동작. 다른 곳이면 오른쪽 아래에서 인터프리터를 직접 선택
+    "python.defaultInterpreterPath": "${env:HOME}/venvs/bsk/bin/python",
+    // ▶ 버튼으로 실행할 때 파일이 있는 폴더(src/)에서 실행 → 상대 경로(../results_v2/...)가 맞게 동작
+    "python.terminal.executeInFileDir": true
+}

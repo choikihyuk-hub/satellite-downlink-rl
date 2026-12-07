@@ -1,0 +1,81 @@
+{
+    // 실행 및 디버그(Ctrl+Shift+D) 화면 위쪽 목록에서 골라 F5로 실행한다. 모두 학습 없이 저장된 모델만 쓴다.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "1. 한 궤도 실행 (정책 선택)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/play_one_orbit.py",
+            "args": ["--policy", "${input:policyName}", "--seed", "${input:environmentSeed}", "--every-minute"],
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "1-2. 모든 정책을 같은 궤도에서 비교",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/play_one_orbit.py",
+            "args": ["--policy", "all", "--seed", "${input:environmentSeed}"],
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "2. 최종 모델 3개 에피소드",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/run_model.py",
+            "args": ["../results_v2/maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k/model.zip"],
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "3. 최종 모델 1분마다 상태 보기 (--verbose)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/run_model.py",
+            "args": ["../results_v2/maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k/model.zip", "--episodes", "1", "--verbose"],
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "4. PPO 모델 (비교용)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/run_model.py",
+            "args": ["../results_v2/ppo_baud4e6_seed0/model.zip"],
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "5. 애니메이션 만들기 (조건 번호 입력)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/make_animation.py",
+            "args": ["--condition", "${input:conditionNumber}"],
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "policyName",
+            "type": "pickString",
+            "description": "실행할 정책 (final = 최종 모델)",
+            "options": ["final", "maskable_ppo_shield70", "maskable_ppo", "ppo", "a2c", "dqn", "q_learning", "improved_rule", "simple_rule", "random"],
+            "default": "final"
+        },
+        {
+            "id": "environmentSeed",
+            "type": "promptString",
+            "description": "환경 seed (10000~10019 = 평가 조건 0~19번, 다른 숫자 = 새 궤도)",
+            "default": "10002"
+        },
+        {
+            "id": "conditionNumber",
+            "type": "promptString",
+            "description": "평가 조건 번호 (0~19)",
+            "default": "5"
+        }
+    ]
+}

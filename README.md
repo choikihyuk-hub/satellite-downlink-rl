@@ -77,6 +77,7 @@ requirements.txt   필요한 패키지
 | `evaluate_baselines.py` | Random·규칙 기반 평가 |
 | `evaluate_extended.py` | 저장된 모델을 더 많은 에피소드·더 긴 궤도로 다시 평가 |
 | `run_model.py` | 저장된 모델(최종 또는 체크포인트)을 불러와 실행 |
+| `play_one_orbit.py` | 저장된 정책(학습된 모델·규칙)을 골라 한 궤도 실행 → 결과 표와 그래프 (`--policy all`: 전체 비교) |
 
 **그림과 정리**
 
@@ -149,6 +150,10 @@ cd src
 
 # 환경 확인
 python test_env.py 2
+
+# 학습 없이 저장된 정책 실행 → 표와 그래프 (figures/play/)
+python play_one_orbit.py --policy all          # 모든 정책을 같은 궤도에서 비교
+python play_one_orbit.py --policy ppo --seed 10005
 
 # 학습된 최종 모델 실행 (1분마다 고른 행동 출력)
 python run_model.py ../results_v2/maskable_ppo_baud4e6_seed1_lr1e-03_gamma0.95_ent0.01_clip0.1_shield70dc_300k/model.zip --verbose

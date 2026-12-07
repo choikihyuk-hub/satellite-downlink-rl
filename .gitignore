@@ -5,3 +5,7 @@ R_cnu_rl/
 # 개인 공부·일정 파일
 공부노트/
 일정표.md
+# play_one_orbit.py가 만드는 그림 (실행할 때마다 새로 생성)
+figures/play/
+# PowerPoint가 파일을 열 때 만드는 임시 파일
+~$*
