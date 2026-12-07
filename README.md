@@ -36,6 +36,10 @@ Basilisk 위성 시뮬레이터 기반의 [BSK-RL](https://avslab.github.io/bsk_
 
 ![학습 곡선](figures/01_learning_curves.png)
 
+![한 궤도 애니메이션](figures/09_animation_condition2.gif)
+
+같은 궤도·초기 상태(평가 조건 2번)에서 개선 규칙과 최종 모델을 1분씩 진행한 애니메이션. 지도 위 궤적 색은 최종 모델이 고른 행동이고, 아래는 두 정책의 배터리·저장 공간·휠 속도와 누적 보상이다.
+
 ![한 궤도 타임라인](figures/08_timeline_condition2.png)
 
 ## 저장소 구성
@@ -80,6 +84,7 @@ requirements.txt   필요한 패키지
 | --- | --- |
 | `make_figures.py` / `figure_style.py` | `figures/`의 결과 그림 생성 |
 | `make_timeline.py` | 한 궤도 동안 규칙 기반과 RL의 행동·위성 상태 비교 그림 |
+| `make_animation.py` | 같은 비교를 세계 지도 위 위성 궤적과 함께 애니메이션(GIF)으로 |
 | `summarize_extended_eval.py` | 추가 평가 결과 표 |
 
 **실험 대기열** (WSL에서 `bash <파일>`)
@@ -156,6 +161,7 @@ python q_learning.py --seed 0
 python evaluate_baselines.py --baud-rate 4e6
 python make_figures.py
 python make_timeline.py --model <model.zip 경로> --condition 2
+python make_animation.py --condition 2      # figures/09_animation_condition2.gif
 ```
 
 `train.py`의 주요 옵션
