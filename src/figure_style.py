@@ -1,6 +1,9 @@
 """보고서·발표 그림의 공통 스타일 (색, 글꼴, 저장)."""
 
 import os
+import shutil
+import subprocess
+import unicodedata
 
 import matplotlib
 
@@ -67,3 +70,21 @@ def save_figure(figure, file_name: str) -> str:
     plt.close(figure)
     print("saved", output_path)
     return output_path
+
+
+def pad(text: str, width: int, align: str = "left") -> str:
+    """한글은 터미널에서 2칸을 차지하므로 화면 폭 기준으로 공백을 채워 표 열을 맞춘다."""
+    screen_width = sum(2 if unicodedata.east_asian_width(character) in "WF" else 1 for character in text)
+    spaces = " " * max(width - screen_width, 0)
+    return spaces + text if align == "right" else text + spaces
+
+
+def show_figure(figure_path: str) -> None:
+    """그래프 경로를 출력하고, VS Code 안에서 실행 중이면 그래프를 편집기 탭으로 바로 연다."""
+    figure_path = os.path.abspath(figure_path)
+    print(f"\n그래프: {figure_path}", flush=True)
+    running_inside_vscode = os.environ.get("TERM_PROGRAM") == "vscode" and "VSCODE_IPC_HOOK_CLI" in os.environ
+    vscode_command = shutil.which("code")
+    if running_inside_vscode and vscode_command:
+        subprocess.run([vscode_command, "--reuse-window", figure_path], check=False)
+        print("(VS Code 편집기 탭에 그래프를 열었습니다)")

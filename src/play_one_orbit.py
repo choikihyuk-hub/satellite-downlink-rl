@@ -15,15 +15,12 @@ VS Code: 실행 및 디버그(Ctrl+Shift+D)에서 "1. 한 궤도 실행 (정책 
 
 import argparse
 import os
-import shutil
-import subprocess
-import unicodedata
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
-from figure_style import FIGURE_DIRECTORY
+from figure_style import FIGURE_DIRECTORY, pad, show_figure
 from make_timeline import ACTION_COLORS, ACTION_LABELS, draw_action_strip, run_episode, shade_context
 from policies import BASELINE_POLICIES
 from run_model import find_config, make_policy
@@ -85,13 +82,6 @@ def play(policy_name_or_path: str, environment_seed: int) -> dict:
 
 def result_text(record: dict) -> str:
     return f"고장 ({record['minutes']}분)" if record["failed"] else "성공"
-
-
-def pad(text: str, width: int, align: str = "left") -> str:
-    """한글은 터미널에서 2칸을 차지하므로 화면 폭 기준으로 공백을 채워 표 열을 맞춘다."""
-    screen_width = sum(2 if unicodedata.east_asian_width(character) in "WF" else 1 for character in text)
-    spaces = " " * max(width - screen_width, 0)
-    return spaces + text if align == "right" else text + spaces
 
 
 def print_summary_table(records: list[dict], environment_seed: int) -> None:
@@ -184,17 +174,6 @@ def save_comparison_figure(records: list[dict], environment_seed: int) -> str:
     figure.savefig(output_path, dpi=120)
     plt.close(figure)
     return output_path
-
-
-def show_figure(figure_path: str) -> None:
-    """그래프 경로를 출력하고, VS Code 안에서 실행 중이면 그래프를 편집기 탭으로 바로 연다."""
-    figure_path = os.path.abspath(figure_path)
-    print(f"\n그래프: {figure_path}", flush=True)
-    running_inside_vscode = os.environ.get("TERM_PROGRAM") == "vscode" and "VSCODE_IPC_HOOK_CLI" in os.environ
-    vscode_command = shutil.which("code")
-    if running_inside_vscode and vscode_command:
-        subprocess.run([vscode_command, "--reuse-window", figure_path], check=False)
-        print("(VS Code 편집기 탭에 그래프를 열었습니다)")
 
 
 def compare_all_policies(environment_seed: int) -> None:

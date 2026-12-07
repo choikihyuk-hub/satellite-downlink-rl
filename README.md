@@ -77,6 +77,7 @@ requirements.txt   필요한 패키지
 | `evaluate_baselines.py` | Random·규칙 기반 평가 |
 | `evaluate_extended.py` | 저장된 모델을 더 많은 에피소드·더 긴 궤도로 다시 평가 |
 | `run_model.py` | 저장된 모델(최종 또는 체크포인트)을 불러와 실행 |
+| `show_report_results.py` | **보고서 결과 표(학습 seed 3개 × 평가 조건 20개)를 저장된 기록에서 다시 계산** → 표와 그래프 (몇 초). VS Code에서 열고 ▶ |
 | `compare_all_policies.py` | **모든 정책(학습된 모델 7개 + 규칙 3개)을 같은 궤도에서 비교** → 표와 그래프. VS Code에서 열고 ▶ |
 | `play_one_orbit.py` | 저장된 정책(학습된 모델·규칙)을 골라 한 궤도 실행 → 결과 표와 그래프 |
 
@@ -153,7 +154,8 @@ cd src
 python test_env.py 2
 
 # 학습 없이 저장된 정책 실행 → 표와 그래프 (figures/play/)
-python compare_all_policies.py                 # 모든 정책을 같은 궤도에서 비교
+python show_report_results.py                  # 보고서 결과 표·그래프 (저장된 평가 기록, 몇 초)
+python compare_all_policies.py                 # 모든 정책을 같은 궤도 하나에서 실제로 실행해 비교
 python play_one_orbit.py --policy ppo --seed 10005
 
 # 학습된 최종 모델 실행 (1분마다 고른 행동 출력)
